@@ -88,7 +88,6 @@
     </div>
 
     <div class="bg-white rounded-3xl p-5 border border-rose-100 shadow-md space-y-4 my-auto">
-      <!-- Auth Mode Tabs -->
       <div class="grid grid-cols-2 gap-1.5 bg-rose-50/80 p-1 rounded-2xl">
         <button type="button" onclick="switchAuthTab('login')" id="auth-tab-login" class="py-2 rounded-xl text-xs font-extrabold bg-brand-crimson text-white shadow-xs transition">
           Log In
@@ -108,12 +107,12 @@
           <label class="block text-[11px] font-bold text-gray-700 mb-1">Password</label>
           <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-brand-cream border border-rose-200 rounded-xl text-xs font-medium focus:outline-none focus:border-brand-crimson" />
         </div>
-        <button type="submit" class="w-full py-3 bg-gradient-to-r from-brand-deep to-brand-crimson text-white font-bold rounded-2xl text-xs shadow-md active:scale-98 transition">
+        <button type="submit" id="login-submit-btn" class="w-full py-3 bg-gradient-to-r from-brand-deep to-brand-crimson text-white font-bold rounded-2xl text-xs shadow-md active:scale-98 transition">
           Sign In to Dashboard
         </button>
         <div class="pt-2 border-t border-rose-100 text-center">
           <button type="button" onclick="openRestoreAccountModal()" class="text-[11px] font-bold text-brand-teal hover:underline">
-            Logging in on a new device? Paste Account Sync Code
+            Offline backup? Paste Account Sync Code
           </button>
         </div>
       </form>
@@ -132,7 +131,7 @@
           <label class="block text-[11px] font-bold text-gray-700 mb-1">Create Password *</label>
           <input type="password" id="signup-password" required minlength="4" placeholder="At least 4 characters" class="w-full px-3.5 py-2.5 bg-brand-cream border border-rose-200 rounded-xl text-xs font-medium focus:outline-none focus:border-brand-crimson" />
         </div>
-        <button type="submit" class="w-full py-3 bg-gradient-to-r from-brand-deep to-brand-crimson text-white font-bold rounded-2xl text-xs shadow-md active:scale-98 transition">
+        <button type="submit" id="signup-submit-btn" class="w-full py-3 bg-gradient-to-r from-brand-deep to-brand-crimson text-white font-bold rounded-2xl text-xs shadow-md active:scale-98 transition">
           Create Account & Start
         </button>
       </form>
@@ -179,7 +178,6 @@
           </div>
         </div>
 
-        <!-- Account / Logout Button -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="logoutUser()" title="Log Out" class="text-[11px] font-bold bg-gray-100 hover:bg-rose-100 text-gray-700 hover:text-brand-crimson px-2.5 py-1.5 rounded-xl border border-gray-200 transition flex items-center gap-1">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -188,7 +186,6 @@
         </div>
       </div>
 
-      <!-- Live Order Status Counters -->
       <div id="header-counters-grid" class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-rose-100 text-center">
         <div class="bg-rose-50/70 rounded-xl py-1.5 px-1 border border-rose-100">
           <span class="block text-[9.5px] font-medium text-brand-crimson">Today</span>
@@ -433,7 +430,7 @@
           </div>
           <button onclick="copyAccountSyncCode()" class="w-full py-2.5 px-3 bg-teal-50 hover:bg-teal-100 border border-teal-200 text-brand-teal font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
             <i data-lucide="smartphone" class="w-4 h-4"></i>
-            Copy Account + Orders Sync Code (For Other Devices)
+            Copy Account + Orders Sync Code (Offline Backup)
           </button>
         </div>
 
@@ -472,13 +469,12 @@
           <div id="category-breakdown-list" class="space-y-2.5 text-xs"></div>
         </div>
 
-        <!-- Shop Management Tools (Includes Original Logo Upload) -->
+        <!-- Shop Management Tools -->
         <div class="bg-white p-4 rounded-3xl border border-rose-100 shadow-xs space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand-crimson flex items-center gap-1.5">
             <i data-lucide="sliders" class="w-4 h-4"></i> Shop Logo & File Export Tools
           </h3>
 
-          <!-- Upload Original Shop Logo File -->
           <div class="space-y-2 pb-3 border-b border-rose-100">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-gray-800">Official Shop Logo (Header & Receipts)</span>
@@ -528,11 +524,13 @@
         <div class="bg-gray-900 text-white p-5 rounded-3xl shadow-md space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-brand-crimson px-2.5 py-0.5 rounded-full">System Admin Panel</span>
-            <span class="text-[11px] text-gray-300">15-Day Billing Control</span>
+            <button onclick="syncAndRenderAdmin()" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh Sync
+            </button>
           </div>
           <h2 class="text-lg font-extrabold">Registered Client Accounts</h2>
-          <p class="text-xs text-gray-300 leading-relaxed">
-            Monitor 15-day payment schedules, send payment warning notices directly to client dashboards, or renew accounts after payment.
+          <p id="admin-cloud-status" class="text-[11px] text-emerald-300 font-semibold">
+            Checking live cloud sync...
           </p>
         </div>
 
@@ -560,7 +558,8 @@
         <span class="text-[10.5px]">Sales & Account</span>
       </button>
 
-      <button onclick="switchTab('admin')" id="nav-admin" class="hidden flex flex-col items-center gap-1 text-gray-400 font-semibold transition">
+      <button onclick="switchTab('admin')" id="nav-admin" class="hidden relative flex flex-col items-center gap-1 text-gray-400 font-semibold transition">
+        <span id="admin-new-badge" class="hidden absolute -top-1 -right-2 bg-brand-crimson text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">NEW</span>
         <i data-lucide="shield-alert" class="w-5 h-5"></i>
         <span class="text-[10.5px]">Admin</span>
       </button>
@@ -759,6 +758,10 @@
   <textarea id="clipboard-helper" class="fixed -top-96 left-0 opacity-0" aria-hidden="true"></textarea>
 
   <script>
+    // ==================== CLOUD DATABASE CONFIG ====================
+    // Paste your Firebase Realtime Database URL inside the quotes below (e.g., "https://shans-cakes-default-rtdb.firebaseio.com")
+    const FIREBASE_DB_URL = "";
+
     // ==================== STORAGE KEYS & ADMIN CREDENTIALS ====================
     const ACCOUNTS_KEY = 'shans_cakes_accounts_db_v1';
     const SESSION_KEY = 'shans_cakes_active_session_v1';
@@ -766,7 +769,6 @@
     const ADMIN_USER = 'admin';
     const ADMIN_PASS = 'shansadmin2026';
 
-    // Default Monogram SVG matching Shan's Cakes red stylized S & teal floral lilies
     const SHANS_MONOGRAM_SVG = `
       <svg viewBox="0 0 120 135" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Shan's Cakes Logo">
         <path d="M84 36 C84 18, 70 10, 56 10 C40 10, 30 19, 30 33 C30 46, 39 52, 56 56 L66 58 C88 63, 98 74, 98 94 C98 116, 81 127, 57 127 C33 127, 18 115, 18 94 L18 82 C18 72, 25 66, 35 66 C45 66, 51 72, 51 82 L51 92 C51 98, 54 102, 59 102 C64 102, 67 98, 67 92 C67 84, 62 80, 48 77 L38 74 C21 70, 14 58, 14 40 C14 19, 30 6, 56 6 C80 6, 96 18, 96 36 Z" fill="#E31B23"/>
@@ -799,6 +801,47 @@
     let currentFilter = 'All';
     let activeReceiptOrder = null;
     let pendingConfirmCallback = null;
+
+    // ==================== CLOUD SYNC HELPERS ====================
+    function getCleanDbUrl() {
+      return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    }
+
+    async function cloudFetchAllAccounts() {
+      const base = getCleanDbUrl();
+      if (!base) return false;
+      try {
+        const res = await fetch(`${base}/accounts.json`);
+        if (!res.ok) return false;
+        const remote = await res.json();
+        if (remote && typeof remote === 'object') {
+          Object.keys(remote).forEach(u => {
+            if (remote[u] && remote[u].username) {
+              accountsDb[u] = remote[u];
+            }
+          });
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountsDb));
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function cloudPushAccount(username) {
+      const base = getCleanDbUrl();
+      if (!base || !accountsDb[username]) return false;
+      try {
+        const res = await fetch(`${base}/accounts/${encodeURIComponent(username)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(accountsDb[username])
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
 
     // ==================== LOGO RENDERING & UPLOAD ====================
     function renderAllLogos() {
@@ -857,12 +900,13 @@
     }
 
     // ==================== INIT & ACCOUNTS DB ====================
-    window.onload = function () {
+    window.onload = async function () {
       renderAllLogos();
       loadAccountsDb();
+      await cloudFetchAllAccounts();
       const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession && (savedSession === ADMIN_USER || accountsDb[savedSession])) {
-        loginSuccess(savedSession);
+        await loginSuccess(savedSession);
       } else {
         showAuthScreen();
       }
@@ -893,8 +937,11 @@
       }
     }
 
-    function saveAccountsDb() {
+    function saveAccountsDb(changedUsername) {
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountsDb));
+      if (changedUsername) {
+        cloudPushAccount(changedUsername);
+      }
     }
 
     function switchAuthTab(mode) {
@@ -916,23 +963,35 @@
       }
     }
 
-    function handleSignup(e) {
+    async function handleSignup(e) {
       e.preventDefault();
+      const btn = document.getElementById('signup-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+
+      await cloudFetchAllAccounts();
+
       const fullName = document.getElementById('signup-fullname').value.trim();
       const username = document.getElementById('signup-username').value.trim().toLowerCase().replace(/\s+/g, '');
       const password = document.getElementById('signup-password').value;
 
       if (!username || username === ADMIN_USER || accountsDb[username]) {
+        btn.disabled = false;
+        btn.textContent = 'Create Account & Start';
         showToast('Username is already taken. Choose another.');
         return;
       }
 
+      const nowIso = new Date().toISOString();
       accountsDb[username] = {
         username,
         password,
         fullName,
         role: 'owner',
         createdAt: getTodayDateStr(),
+        lastLoginAt: nowIso,
+        loginCount: 1,
+        seenByAdmin: false,
         nextDueDate: getOffsetDateStr(15),
         paymentStatus: 'Active',
         adminMessage: '',
@@ -940,25 +999,46 @@
         sequence: 1001,
         orders: []
       };
-      saveAccountsDb();
-      showToast('Account created! 15-day cycle started.');
-      loginSuccess(username);
+      saveAccountsDb(username);
+      await cloudPushAccount(username);
+
+      btn.disabled = false;
+      btn.textContent = 'Create Account & Start';
+      showToast('Account created & synced!');
+      await loginSuccess(username);
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+
+      await cloudFetchAllAccounts();
+
       const username = document.getElementById('login-username').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
 
       const acct = accountsDb[username];
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Dashboard';
+
       if (!acct || acct.password !== password) {
         showToast('Invalid username or password.');
         return;
       }
-      loginSuccess(username);
+
+      if (acct.role !== 'admin' && username !== ADMIN_USER) {
+        acct.lastLoginAt = new Date().toISOString();
+        acct.loginCount = (acct.loginCount || 0) + 1;
+        saveAccountsDb(username);
+        await cloudPushAccount(username);
+      }
+
+      await loginSuccess(username);
     }
 
-    function loginSuccess(username) {
+    async function loginSuccess(username) {
       currentUser = username;
       localStorage.setItem(SESSION_KEY, username);
       const acct = accountsDb[username];
@@ -983,7 +1063,10 @@
       updateLiveCounters();
       renderOrders();
       updateSalesTab();
-      if (isAdmin) renderAdminPanel();
+
+      if (isAdmin) {
+        await syncAndRenderAdmin();
+      }
       switchTab(isAdmin ? 'admin' : 'orders');
       lucide.createIcons();
     }
@@ -1046,7 +1129,7 @@
     function dismissUserNotice() {
       if (!currentUser || !accountsDb[currentUser]) return;
       accountsDb[currentUser].messageRead = true;
-      saveAccountsDb();
+      saveAccountsDb(currentUser);
       document.getElementById('user-warning-banner').classList.add('hidden');
     }
 
@@ -1059,7 +1142,7 @@
       helper.value = syncCode;
       helper.select();
       document.execCommand('copy');
-      showToast('Account Sync Code copied! Paste it on your other phone.');
+      showToast('Account Sync Code copied!');
     }
 
     function openRestoreAccountModal() {
@@ -1071,33 +1154,61 @@
       document.getElementById('sync-restore-modal').classList.add('hidden');
     }
 
-    function applyAccountSyncCode() {
+    async function applyAccountSyncCode() {
       const code = document.getElementById('sync-code-input').value.trim();
       if (!code) return;
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
         if (!parsed.username || !parsed.password) throw new Error('Invalid code');
         accountsDb[parsed.username] = parsed;
-        saveAccountsDb();
+        saveAccountsDb(parsed.username);
+        await cloudPushAccount(parsed.username);
         closeRestoreAccountModal();
         showToast(`Account @${parsed.username} restored!`);
-        loginSuccess(parsed.username);
+        await loginSuccess(parsed.username);
       } catch (e) {
         showToast('Invalid sync code. Copy the full code again.');
       }
     }
 
     // ==================== ADMIN PANEL FUNCTIONS ====================
+    async function syncAndRenderAdmin() {
+      const statusEl = document.getElementById('admin-cloud-status');
+      const connected = await cloudFetchAllAccounts();
+      if (statusEl) {
+        if (!getCleanDbUrl()) {
+          statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+          statusEl.textContent = 'Local-only mode: Add FIREBASE_DB_URL in code to sync other phones.';
+        } else if (connected) {
+          statusEl.className = 'text-[11px] text-emerald-300 font-semibold';
+          statusEl.textContent = 'Connected to Cloud: All phone signups & logins sync automatically.';
+        } else {
+          statusEl.className = 'text-[11px] text-red-300 font-semibold';
+          statusEl.textContent = 'Cloud offline: Showing cached accounts on this device.';
+        }
+      }
+      renderAdminPanel();
+    }
+
     function renderAdminPanel() {
       const container = document.getElementById('admin-accounts-list');
-      const clientAccounts = Object.values(accountsDb).filter(a => a.role !== 'admin');
+      const clientAccounts = Object.values(accountsDb)
+        .filter(a => a.role !== 'admin' && a.username !== ADMIN_USER)
+        .sort((a, b) => (b.lastLoginAt || b.createdAt || '').localeCompare(a.lastLoginAt || a.createdAt || ''));
+
+      const unseenCount = clientAccounts.filter(a => a.seenByAdmin === false).length;
+      const badge = document.getElementById('admin-new-badge');
+      if (badge) {
+        badge.classList.toggle('hidden', unseenCount === 0);
+        badge.textContent = `${unseenCount} NEW`;
+      }
 
       if (clientAccounts.length === 0) {
         container.innerHTML = `
           <div class="bg-white p-6 rounded-3xl border border-rose-100 text-center space-y-2">
             <i data-lucide="users" class="w-8 h-8 text-rose-300 mx-auto"></i>
             <p class="font-bold text-sm text-gray-800">No client accounts registered yet</p>
-            <p class="text-xs text-gray-500">When the shop owner signs up on this app, their account and 15-day payment schedule will appear here.</p>
+            <p class="text-xs text-gray-500">When anyone creates an account or logs in on any device, their profile and login activity will appear here.</p>
           </div>
         `;
         lucide.createIcons();
@@ -1108,13 +1219,20 @@
       container.innerHTML = clientAccounts.map(acct => {
         const isOverdue = acct.paymentStatus === 'Overdue' || (acct.nextDueDate && todayStr > acct.nextDueDate);
         const orderCount = Array.isArray(acct.orders) ? acct.orders.length : 0;
+        const isNewAccount = acct.seenByAdmin === false;
+        const lastLoginFormatted = acct.lastLoginAt
+          ? new Date(acct.lastLoginAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+          : formatShortDate(acct.createdAt);
 
         return `
-          <div class="bg-white p-4 rounded-3xl border ${isOverdue ? 'border-red-300' : 'border-rose-100'} shadow-xs space-y-3">
+          <div class="bg-white p-4 rounded-3xl border ${isNewAccount ? 'border-brand-teal ring-2 ring-brand-teal/20' : isOverdue ? 'border-red-300' : 'border-rose-100'} shadow-xs space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="font-bold text-sm text-gray-900">${escapeHtml(acct.fullName)}</h3>
-                <p class="text-[11px] text-gray-500">@${escapeHtml(acct.username)} • ${orderCount} saved orders</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="font-bold text-sm text-gray-900">${escapeHtml(acct.fullName)}</h3>
+                  ${isNewAccount ? `<span class="text-[9.5px] font-extrabold bg-brand-teal text-white px-2 py-0.5 rounded-full animate-pulse">NEW SIGNUP</span>` : ''}
+                </div>
+                <p class="text-[11px] text-gray-500">@${escapeHtml(acct.username)} • ${orderCount} orders • ${acct.loginCount || 1} login(s)</p>
               </div>
               <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${isOverdue ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">
                 ${isOverdue ? 'OVERDUE' : 'PAID / ACTIVE'}
@@ -1122,6 +1240,7 @@
             </div>
 
             <div class="bg-brand-cream p-2.5 rounded-2xl border border-rose-100 text-[11px] space-y-1">
+              <p><strong>Last Active / Login:</strong> <span class="text-brand-teal font-bold">${escapeHtml(lastLoginFormatted)}</span></p>
               <p><strong>15-Day Payment Due:</strong> <span class="${isOverdue ? 'text-red-700 font-extrabold' : 'text-gray-800 font-semibold'}">${formatShortDate(acct.nextDueDate)}</span></p>
               ${acct.adminMessage ? `<p class="text-amber-800"><strong>Last Warning Sent:</strong> “${escapeHtml(acct.adminMessage)}”</p>` : '<p class="text-gray-400 italic">No active warning sent.</p>'}
             </div>
@@ -1143,6 +1262,8 @@
     function openAdminMsgModal(username) {
       const acct = accountsDb[username];
       if (!acct) return;
+      acct.seenByAdmin = true;
+      saveAccountsDb(username);
       document.getElementById('admin-msg-username').value = username;
       document.getElementById('admin-msg-target-label').textContent = `To: ${acct.fullName} (@${acct.username})`;
       document.getElementById('admin-msg-text').value = acct.adminMessage || '';
@@ -1175,10 +1296,11 @@
 
       accountsDb[username].adminMessage = msg;
       accountsDb[username].messageRead = false;
+      accountsDb[username].seenByAdmin = true;
       if (markOverdue) {
         accountsDb[username].paymentStatus = 'Overdue';
       }
-      saveAccountsDb();
+      saveAccountsDb(username);
       closeAdminMsgModal();
       renderAdminPanel();
       showToast(`Warning sent to @${username}!`);
@@ -1191,7 +1313,8 @@
       acct.nextDueDate = getOffsetDateStr(15);
       acct.adminMessage = '';
       acct.messageRead = true;
-      saveAccountsDb();
+      acct.seenByAdmin = true;
+      saveAccountsDb(username);
       renderAdminPanel();
       showToast(`@${username} marked PAID! Next due: ${formatShortDate(acct.nextDueDate)}`);
     }
@@ -1200,7 +1323,7 @@
     function saveState() {
       if (!currentUser || !accountsDb[currentUser]) return;
       accountsDb[currentUser].orders = orders;
-      saveAccountsDb();
+      saveAccountsDb(currentUser);
       updateNextSequenceBadge();
       updateLiveCounters();
       updateSalesTab();
@@ -1222,7 +1345,7 @@
     function incrementSequenceNumber(usedNum) {
       if (currentUser && accountsDb[currentUser]) {
         accountsDb[currentUser].sequence = usedNum + 1;
-        saveAccountsDb();
+        saveAccountsDb(currentUser);
       }
     }
 
@@ -1275,7 +1398,7 @@
     }
 
     // ==================== NAVIGATION ====================
-    function switchTab(tab) {
+    async function switchTab(tab) {
       ['orders', 'form', 'tools', 'admin'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
       });
@@ -1284,16 +1407,17 @@
       ['orders', 'tools', 'admin'].forEach(nav => {
         const el = document.getElementById(`nav-${nav}`);
         if (el) {
+          const isAdminNav = nav === 'admin';
           el.className = tab === nav
-            ? 'flex flex-col items-center gap-1 text-brand-crimson font-bold transition'
-            : 'flex flex-col items-center gap-1 text-gray-400 font-semibold transition';
-          if (nav === 'admin' && currentUser !== ADMIN_USER) el.classList.add('hidden');
+            ? `${isAdminNav ? 'relative ' : ''}flex flex-col items-center gap-1 text-brand-crimson font-bold transition`
+            : `${isAdminNav ? 'relative ' : ''}flex flex-col items-center gap-1 text-gray-400 font-semibold transition`;
+          if (isAdminNav && currentUser !== ADMIN_USER) el.classList.add('hidden');
         }
       });
 
       if (tab === 'tools') updateSalesTab();
       if (tab === 'orders') renderOrders();
-      if (tab === 'admin') renderAdminPanel();
+      if (tab === 'admin') await syncAndRenderAdmin();
       lucide.createIcons();
     }
 
